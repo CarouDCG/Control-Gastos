@@ -18,10 +18,26 @@
   "build": {
     "appId": "io.github.caroudcg.controlgastos",
     "productName": "Control Gastos",
-    "files": ["main.js", "app/**/*"],
-    "directories": { "output": "release", "buildResources": "build" },
-    "win": { "icon": "build/icon.png", "artifactName": "Control-Gastos-${version}-${arch}-${target}.${ext}" },
-    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "shortcutName": "Control Gastos" },
-    "portable": { "artifactName": "Control-Gastos-${version}-portable.exe" }
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Control Gastos",
+      "artifactName": "Control-Gastos-${version}-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Control-Gastos-${version}-portable.exe"
+    }
   }
 }
