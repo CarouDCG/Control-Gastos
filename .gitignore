@@ -1,0 +1,12 @@
+# Datos de los usuarios: NUNCA al repositorio
+data/
+*.local.json
+mis-datos*.json
+control-gastos-*.json
+copia*.json
+
+node_modules/
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.env

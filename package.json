@@ -1,0 +1,15 @@
+{
+  "name": "control-gastos",
+  "version": "1.0.0",
+  "description": "App de gastos y ahorro autoalojada para toda la familia",
+  "private": true,
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "NODE_ENV=development DATA_DIR=./data node server/server.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

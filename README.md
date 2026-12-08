@@ -1,0 +1,108 @@
+# Control Gastos
+
+App de gastos y ahorro para instalar en tu propio servidor. Un solo servidor sirve a toda la familia: cada persona entra con su usuario y solo ve sus cuentas y sus movimientos.
+
+- **Apuntar rápido:** teclado de importe, categoría y cuenta en tres toques. Lo pensado para apuntar a mano es el efectivo.
+- **Importar extractos** de Abanca (cuenta y tarjeta), Santander (.xlsx), Trade Republic y PayPal, o de cualquier banco cuyo CSV tenga fecha, concepto e importe. No duplica: puedes mandar meses repetidos.
+- **Cuentas para gastar y de ahorro, separadas**, con traspasos entre ellas.
+- **Pagos fijos** (recibos, suscripciones, préstamo) con su estado del mes.
+- **Gastos compartidos:** "lo pagué por más gente" y una lista de lo que te deben.
+- **Presupuestos** por categoría, opcionales.
+- **Resumen** por mes, trimestre, 6 meses o año: cuánto ahorras, en qué se va y cómo cuadra tu dinero.
+- **Trabajo** (opcional): extras de la nómina (km, dietas, peajes…) que restan del gasto correspondiente, y compras pagadas con dietas.
+- **Instalable en el móvil** como app (PWA).
+
+Sin base de datos externa ni servicios de terceros: Node.js y archivos JSON en un volumen.
+
+---
+
+## Instalación con Docker
+
+Necesitas Docker con el plugin `compose`.
+
+```bash
+git clone https://github.com/CarouDCG/control-gastos.git
+cd control-gastos
+docker compose up -d --build
+```
+
+Abre `http://IP-DE-TU-SERVIDOR:3000`.
+
+### Primer uso
+
+1. La primera vez la app te pide **crear el usuario administrador**. Es un usuario normal con sus propias finanzas que, además, puede gestionar cuentas.
+2. Entra y sigue el asistente: tus cuentas y su saldo de hoy, tus categorías (quita las que no uses o añade otras), si cobras extras de trabajo en la nómina y, si quieres, límites de gasto. Todo se puede cambiar después en **Ajustes**.
+3. Para el resto de la familia: **Ajustes → Administrar usuarios → Crear usuario**. La app propone una contraseña temporal; pásasela y al entrar por primera vez tendrá que poner la suya.
+
+### Si alguien olvida la contraseña
+
+El administrador entra en **Administrar usuarios**, pulsa **Contraseña temporal** en ese usuario y se la pasa. Al entrar, esa persona elige una nueva. Sus datos no se tocan y sus sesiones abiertas se cierran.
+
+### Qué puede ver el administrador
+
+En la app, el panel de administración **solo gestiona cuentas**: crear, poner contraseña temporal, dar o quitar permiso de administrador y borrar. No hay ninguna pantalla ni ruta para ver los movimientos, saldos o ajustes de otra persona.
+
+Ten en cuenta una cosa: quien tenga acceso al disco del servidor (por ejemplo, por SSH) podría abrir los archivos de datos, porque se guardan sin cifrar. Cifrarlos con la contraseña de cada persona haría imposible recuperar los datos si alguien la olvida. En una familia eso suele ser peor.
+
+---
+
+## Datos y copias de seguridad
+
+- Todo se guarda en el volumen `cg-datos` (`/data` dentro del contenedor). Las contraseñas se guardan cifradas con scrypt y las sesiones como hash, nunca en claro.
+- Cada persona puede **descargar una copia** de sus datos en **Ajustes → Copia de seguridad**, y **cargarla** en otro momento o en otro servidor.
+- **Cargar copia o datos…** también acepta un archivo de datos de partida (`{"tipo":"base","base":{…}}`) para traer el historial de movimientos. Lo que ya hayas apuntado en la app se mantiene, y los movimientos de banco que ya vengan en el archivo no se duplican.
+- Copia de todo el servidor:
+
+  ```bash
+  docker run --rm -v control-gastos_cg-datos:/data -v "$PWD":/copia alpine tar czf /copia/control-gastos-$(date +%F).tgz -C /data .
+  ```
+
+Si prefieres los datos en una carpeta tuya, mira el comentario en `docker-compose.yml`.
+
+## Usarlo desde el móvil y desde fuera de casa
+
+Para **instalarla como app en el móvil**, el navegador exige **HTTPS** (o `localhost`). Hay dos opciones sencillas:
+
+- **VPN de casa** (Tailscale, WireGuard). Con Tailscale, `tailscale serve` te da HTTPS sin abrir puertos. Es la opción recomendada.
+- **Proxy inverso con certificado** (Nginx Proxy Manager, Caddy, Traefik). En ese caso pon `TRUST_PROXY=1` en `docker-compose.yml` para que la app vea la IP real y sepa que va por HTTPS.
+
+No recomendamos exponer el puerto 3000 directamente a internet.
+
+## Actualizar
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Los datos están en el volumen, así que no se pierden al actualizar.
+
+## Configuración
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `PORT` | `3000` | Puerto dentro del contenedor |
+| `DATA_DIR` | `/data` | Dónde se guardan los datos |
+| `TRUST_PROXY` | `0` | `1` si está detrás de un proxy inverso |
+| `COOKIE_SECURE` | automático | `1` fuerza cookie `Secure`, `0` la quita |
+| `SESSION_DAYS` | `60` | Días que dura una sesión sin entrar |
+
+## Sin Docker
+
+Con Node.js 20 o superior:
+
+```bash
+npm install
+DATA_DIR=./data npm start
+```
+
+## Estructura
+
+```
+server/server.js        servidor: sesiones, usuarios, administración y datos de cada usuario
+app/index.template.html la app (una sola página)
+app/base-vacia.json     categorías por defecto de un usuario nuevo
+public/                 manifiesto, service worker e iconos de la PWA
+```
+
+La app también funciona como archivo suelto: si se abre sin servidor, guarda los datos en el propio navegador.

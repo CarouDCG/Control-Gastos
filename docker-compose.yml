@@ -1,0 +1,23 @@
+services:
+  control-gastos:
+    build: .
+    image: control-gastos:latest
+    container_name: control-gastos
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - TZ=Europe/Madrid
+      # Pon 1 si lo sirves detrás de un proxy inverso (Nginx Proxy Manager, Traefik, Caddy…)
+      - TRUST_PROXY=0
+      # Vacío = automático (cookie Secure solo con https). 1 = siempre Secure.
+      - COOKIE_SECURE=
+    volumes:
+      # Volumen gestionado por Docker: funciona sin tocar permisos.
+      - cg-datos:/data
+      # Si prefieres una carpeta tuya, cambia la línea de arriba por esta y antes ejecuta:
+      #   mkdir -p datos && sudo chown 1000:1000 datos
+      # - ./datos:/data
+
+volumes:
+  cg-datos:

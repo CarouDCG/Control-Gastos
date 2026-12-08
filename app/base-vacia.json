@@ -1,0 +1,107 @@
+{
+ "cats": [
+  [
+   "Supermercado",
+   "Día a día",
+   0
+  ],
+  [
+   "Comer fuera y ocio",
+   "Día a día",
+   0
+  ],
+  [
+   "Compras y regalos",
+   "Día a día",
+   0
+  ],
+  [
+   "Ropa",
+   "Día a día",
+   0
+  ],
+  [
+   "Salud y cuidado",
+   "Día a día",
+   0
+  ],
+  [
+   "Viajes",
+   "Día a día",
+   0
+  ],
+  [
+   "Vivienda",
+   "Casa y recibos",
+   0
+  ],
+  [
+   "Recibos y suscripciones",
+   "Casa y recibos",
+   0
+  ],
+  [
+   "Préstamo",
+   "Casa y recibos",
+   0
+  ],
+  [
+   "Gasolina",
+   "Transporte",
+   0
+  ],
+  [
+   "Peajes y parking",
+   "Transporte",
+   0
+  ],
+  [
+   "Mantenimiento coche",
+   "Transporte",
+   0
+  ],
+  [
+   "Seguros coche",
+   "Transporte",
+   0
+  ],
+  [
+   "Transporte público",
+   "Transporte",
+   0
+  ],
+  [
+   "Otros",
+   "Otros",
+   0
+  ],
+  [
+   "Nómina",
+   "Ingresos",
+   1
+  ],
+  [
+   "Bizums y devoluciones",
+   "Ingresos",
+   1
+  ],
+  [
+   "Intereses",
+   "Ingresos",
+   1
+  ],
+  [
+   "Otros ingresos",
+   "Ingresos",
+   1
+  ],
+  [
+   "Inversión",
+   "Ahorro e inversión",
+   0
+  ]
+ ],
+ "open": {},
+ "tx": [],
+ "rec": []
+}

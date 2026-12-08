@@ -1,0 +1,6 @@
+data
+node_modules
+.git
+*.md
+mis-datos*.json
+control-gastos-*.json
