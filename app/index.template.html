@@ -871,7 +871,8 @@ $('nuevoFijo').addEventListener('click',()=>recSheet(null));
 
 /* ---------- importar extractos ---------- */
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function parseNum(s){s=String(s??'').replace(/eur|€|\s/gi,'');if(!s)return NaN;const hasC=s.includes(','),hasP=s.includes('.');
+function parseNum(s){if(typeof s==='number')return s;s=String(s??'').replace(/eur|€|\s|\u00a0/gi,'').replace(/[\u2212\u2012\u2013\u2014\ufe63\uff0d]/g,'-');if(!s)return NaN;
+  if(/^\(.*\)$/.test(s))s='-'+s.slice(1,-1);if(/^[^-].*-$/.test(s))s='-'+s.slice(0,-1);const hasC=s.includes(','),hasP=s.includes('.');
   if(hasC&&hasP)s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(hasC)s=s.replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)}
 function parseDate(s){s=String(s||'').trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return +m[1]*10000+ +m[2]*100+ +m[3];m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);if(m)return +m[3]*10000+ +m[2]*100+ +m[1];return 0}
 function csvRows(text){const first=text.split(/\r?\n/,1)[0];const sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';const rows=[];let row=[],cell='',q=false;
