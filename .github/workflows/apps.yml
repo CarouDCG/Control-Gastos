@@ -47,6 +47,9 @@ jobs:
           sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"${VER}\"/" build.gradle
           echo "VER=${VER}" >> "$GITHUB_ENV"
 
+      - name: Herramientas de firma
+        run: echo "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)" >> "$GITHUB_PATH"
+
       - name: Firmar y compilar
         working-directory: movil
         env:
