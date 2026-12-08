@@ -2,6 +2,8 @@ services:
   control-gastos:
     build: .
     image: control-gastos:latest
+    # Para que Portainer reconstruya la imagen al hacer "Pull and redeploy"
+    pull_policy: build
     container_name: control-gastos
     restart: unless-stopped
     ports:
