@@ -386,6 +386,8 @@ details.more .in2{padding:0 12px 14px}
 .seg2 button{border:0;background:none;min-height:38px;border-radius:9px;font-weight:600;color:var(--mut);padding:0 12px;white-space:nowrap}
 .seg2 button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .cmpH{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px 4px;font-size:16px}.cmpH~.cmpH{margin-top:10px;border-top:1px solid var(--line)}
+#conx{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;padding:max(28px,env(safe-area-inset-top)) 16px 48px}#conx .oin{max-width:520px;margin:0 auto}#conx h1{font:400 30px/1.15 "Libre Caslon Text",Georgia,serif;margin:10px 0 10px}
+#conx .cxop{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;color:inherit;font:inherit}#conx button.cxop{cursor:pointer}#conx .cxop b{display:block;font-size:17px}#conx .cxop span{display:block;color:var(--mut);font-size:14px;margin-top:4px}#conx label{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}#conx .onav{display:flex;justify-content:space-between;gap:10px;margin-top:24px}#conx .oaj{text-align:center;margin-top:18px}
 .kvc{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px}.kvc>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:420px}.kvc p{color:var(--mut)}
 .acc-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acc-btns .btn{text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
 .pex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}.pex:first-child{border-top:0}.pex select{grid-column:1/-1;grid-row:2}
@@ -417,7 +419,7 @@ h3.pg{font:600 12px Inter,sans-serif;color:var(--mut);margin:16px 4px 6px;text-t
     <div id="cuentaSec" hidden>
     <h2>Tu cuenta</h2>
     <div class="box"><div class="row"><span class="t"><b id="meNom"></b><small>Tus datos solo los ves tú. El administrador puede crear usuarios y poner una contraseña temporal, pero no ver tus movimientos.</small></span></div></div>
-    <div class="acc-btns"><button class="btn" id="bPass">Cambiar contraseña</button><button class="btn" id="bSalir">Cerrar sesión</button><a class="btn" id="bAdmin" href="admin" hidden>Administrar usuarios</a></div>
+    <div class="acc-btns"><button class="btn" id="bPass">Cambiar contraseña</button><button class="btn" id="bSalir">Cerrar sesión</button><a class="btn" id="bAdmin" href="admin" hidden>Administrar usuarios</a><button class="btn" id="bModo" hidden>Cambiar de servidor o usar sin servidor</button></div>
     </div>
     <div id="copiaSec" hidden>
     <h2>Copia de seguridad</h2>
@@ -486,6 +488,7 @@ h3.pg{font:600 12px Inter,sans-serif;color:var(--mut);margin:16px 4px 6px;text-t
 <script type="application/json" id="me">__ME__</script>
 <script>
 {
+const HASH0=location.hash;
 const ME=(()=>{try{return JSON.parse(document.getElementById('me').textContent)}catch(e){return null}})();
 /* almacenamiento: en el servidor (si hay sesión) o en este navegador (archivo suelto) */
 const KV=(()=>{let o=null;try{o=JSON.parse(document.getElementById('kv').textContent)}catch(e){}
@@ -1103,6 +1106,38 @@ if(KV.srv||window.top===window){$('copiaSec').hidden=false;
 }
 /* botón atrás de Android */
 if(NATIVO&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener('backButton',()=>{const sh=document.querySelector('[data-close]');if(sh&&sh.offsetParent){sh.click();return}if(location.hash&&location.hash!=='#inicio'){location.hash='inicio';return}Capacitor.Plugins.App.exitApp()});
+
+/* ---------- apps (Android/Windows): usar el aparato o conectar con un servidor ---------- */
+const ENAPP=NATIVO||/ControlGastosApp/.test(navigator.userAgent);
+if(KV.srv&&ENAPP){$('bModo').hidden=false;$('bModo').addEventListener('click',()=>{if(/ControlGastosApp\/windows/.test(navigator.userAgent))window.open('cg-app://modo');else location.href='https://localhost/#modo'})}
+if(!KV.srv&&ENAPP){
+  const CK='cg-conexion',getC=()=>{try{return JSON.parse(localStorage.getItem(CK)||'null')}catch(e){return null}},setC=c=>{try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}};
+  const norm=u=>{u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='http://'+u;try{const x=new URL(u);return x.origin+x.pathname.replace(/\/*$/,'/')}catch(e){return''}};
+  const probar=url=>{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),6000);return fetch(url+'healthz',{mode:'no-cors',cache:'no-store',signal:ac.signal}).then(()=>true,()=>false).finally(()=>clearTimeout(t))};
+  const ov=document.createElement('div');ov.id='conx';
+  const cerrar=()=>{ov.remove();document.body.style.overflow=document.getElementById('onb')?'hidden':''};
+  const pantalla=h=>{ov.innerHTML=`<div class="oin">${h}</div>`;if(!ov.isConnected)document.body.append(ov);document.body.style.overflow='hidden'};
+  const ir=url=>{pantalla(`<h1>Conectando…</h1><p class="note">${esc(url)}</p>`);location.replace(url)};
+  const sinConexion=c=>{pantalla(`<h1>Sin conexión con tu servidor</h1><p class="note">No llego a <b>${esc(c.url)}</b>. Comprueba que estás en casa o conectado a la VPN, y que el servidor está encendido.</p><div class="onav"><button class="btn" data-cx="cambiar">Cambiar</button><button class="btn pri" data-cx="reintentar">Reintentar</button></div>`)};
+  const elegir=(err)=>{const c=getC()||{};pantalla(`<h1>¿Dónde guardas tus datos?</h1>
+    <button class="cxop" data-cx="local"><b>En este aparato</b><span>Sin servidor. Tus datos se quedan aquí; descarga una copia de vez en cuando.</span></button>
+    <div class="cxop"><b>En mi servidor</b><span>Si tienes Control Gastos instalado en un servidor (por ejemplo, en casa). Necesitas conexión para usarla.</span>
+      <label for="cxU" style="margin-top:10px">Dirección del servidor</label><input class="in" id="cxU" inputmode="url" autocapitalize="none" placeholder="192.168.1.50:8095" value="${esc(c.url||'')}">
+      <p class="note" id="cxE" style="color:var(--red)">${err?esc(err):''}</p><button class="btn pri" data-cx="conectar" style="width:100%">Conectar</button></div>
+    ${c.modo?'':'<p class="note oaj">Lo puedes cambiar después en Ajustes.</p>'}`)};
+  ov.addEventListener('click',async e=>{const b=e.target.closest('[data-cx]');if(!b)return;const a=b.dataset.cx;
+    if(a==='local'){setC({modo:'local',url:(getC()||{}).url||''});cerrar();return}
+    if(a==='cambiar')return elegir();
+    if(a==='reintentar'){const c=getC();b.disabled=true;b.textContent='Probando…';if(await probar(c.url))return ir(c.url);sinConexion(c);return}
+    if(a==='conectar'){const url=norm($('cxU').value);if(!url)return $('cxE').textContent='Escribe la dirección, por ejemplo 192.168.1.50:8095';b.disabled=true;b.textContent='Probando…';
+      if(await probar(url)){setC({modo:'servidor',url});ir(url)}else elegir('No hay respuesta en '+url+'. Revisa la dirección y el puerto, y que estés conectado a la red de casa o la VPN.')}});
+  addEventListener('online',()=>{const c=getC();if(c&&c.modo==='servidor'&&ov.isConnected&&HASH0!=='#modo')probar(c.url).then(ok=>ok&&ir(c.url))});
+  const c=getC();
+  if(HASH0==='#modo')elegir();
+  else if(c&&c.modo==='servidor'){pantalla('<h1>Conectando…</h1>');probar(c.url).then(ok=>ok?ir(c.url):sinConexion(c))}
+  else if(!c&&!PRF.done&&!S.add.length)elegir();
+  if(!$('bModo2')){const d=document.createElement('div');d.innerHTML='<h2>Dónde se guardan tus datos</h2><p class="note">En este aparato. Si tienes un servidor de Control Gastos, puedes conectarte a él.</p><div class="acc-btns"><button class="btn" id="bModo2">Conectar con un servidor</button></div>';$('copiaSec').before(d);$('bModo2').onclick=()=>elegir()}
+}
 /* ---------- primera vez: asistente ---------- */
 if(!PRF.done){
   const PRE=[['Abanca','abanca','g'],['Tarjeta Abanca','abanca-visa','g'],['Santander','santander','g'],['BBVA','otro','g'],['CaixaBank','otro','g'],['ING','otro','g'],['Sabadell','otro','g'],['Unicaja','otro','g'],['Revolut','otro','g'],['Trade Republic','tr','a'],['MyInvestor','otro','a'],['Efectivo','manual','g']];

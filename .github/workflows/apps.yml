@@ -38,6 +38,9 @@ jobs:
             --iconBackgroundColor '#1a1024' --iconBackgroundColorDark '#1a1024' \
             --splashBackgroundColor '#0e0b13' --splashBackgroundColorDark '#0e0b13'
           npx cap sync android
+          # Permite conectar con un servidor de casa por http (sin https)
+          sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+          grep -c usesCleartextTraffic android/app/src/main/AndroidManifest.xml
 
       - name: Versión
         working-directory: movil/android/app

@@ -5,6 +5,12 @@
   "backgroundColor": "#0e0b13",
   "android": {
     "adjustMarginsForEdgeToEdge": "auto",
-    "allowMixedContent": false
+    "allowMixedContent": true
+  },
+  "appendUserAgent": "ControlGastosApp/android",
+  "server": {
+    "allowNavigation": [
+      "*"
+    ]
   }
 }

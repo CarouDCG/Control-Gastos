@@ -89,7 +89,7 @@ function dropSessions(uid, exceptKey) {
 }
 const isHttps = (req) => COOKIE_SECURE === '1' || (COOKIE_SECURE !== '0' && (req.socket.encrypted || (TRUST_PROXY && req.headers['x-forwarded-proto'] === 'https')));
 function setCookie(req, res, tok, maxAge) {
-  res.setHeader('Set-Cookie', `${COOKIE}=${tok}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${isHttps(req) ? '; Secure' : ''}`);
+  res.setHeader('Set-Cookie', `${COOKIE}=${tok}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${isHttps(req) ? '; Secure' : ''}`);
 }
 
 /* ---------- freno a intentos de contraseña ---------- */
@@ -224,7 +224,7 @@ async function handle(req, res) {
   if (m === 'GET' && STATIC[p]) return serveStatic(res, p);
   if (m === 'GET' && p === '/healthz') return json(res, 200, { ok: true });
 
-  // Las llamadas que cambian algo exigen JSON y una cabecera propia (protección frente a CSRF, junto con SameSite=Strict).
+  // Las llamadas que cambian algo exigen JSON y una cabecera propia (protección frente a CSRF, junto con SameSite=Lax).
   if (m !== 'GET' && p.startsWith('/api/')) {
     if (req.headers['x-app'] !== '1' || !String(req.headers['content-type'] || '').startsWith('application/json')) return json(res, 400, { error: 'Petición no válida' });
   }
