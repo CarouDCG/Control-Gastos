@@ -97,6 +97,48 @@ npm install
 DATA_DIR=./data npm start
 ```
 
+---
+
+## Versiones sin servidor: Android y Windows
+
+Para quien no quiera montar un servidor, la misma app viene empaquetada:
+
+- **Android:** un `.apk` que se instala directamente (sin Play Store).
+- **Windows:** un instalador (`Setup`) o una versión `portable` que se abre sin instalar.
+
+Se descargan desde **Releases** en GitHub. En estas versiones **los datos se guardan solo en ese aparato**, así que conviene descargar una copia de vez en cuando (Ajustes → Copia de seguridad) y guardarla en otro sitio. Con esa copia puedes pasar tus datos de un aparato a otro o al servidor.
+
+En iPhone, lo práctico es usar la versión de servidor y añadirla a la pantalla de inicio desde Safari.
+
+### Cómo se compilan
+
+Las compila GitHub Actions (`.github/workflows/apps.yml`) cada vez que se publica una etiqueta `v*` (por ejemplo `v1.0.0`), y también se pueden lanzar a mano desde la pestaña **Actions**.
+
+El APK se firma siempre con la misma clave, para que el móvil acepte las actualizaciones sin desinstalar. La clave va en dos secretos del repositorio (**Settings → Secrets and variables → Actions**):
+
+| Secreto | Contenido |
+|---|---|
+| `ANDROID_KEYSTORE_B64` | el archivo de firma (`.p12`) en base64 |
+| `ANDROID_KEYSTORE_PASS` | su contraseña (alias `controlgastos`) |
+
+Para crear tu propia clave:
+
+```bash
+keytool -genkeypair -alias controlgastos -keyalg RSA -keysize 2048 -validity 10000 \
+  -storetype PKCS12 -keystore firma.p12 -dname "CN=Control Gastos"
+base64 -w0 firma.p12   # esto va en ANDROID_KEYSTORE_B64
+```
+
+Guárdala fuera del repositorio: si la pierdes, las nuevas versiones no se podrán instalar encima de las antiguas.
+
+Para compilar en tu ordenador:
+
+```bash
+npm install                      # lector de Excel
+cd escritorio && npm install && npm run dist      # Windows → escritorio/release
+cd movil && npm install && npm run web && npx cap add android && npx cap open android   # Android Studio
+```
+
 ## Estructura
 
 ```
@@ -104,6 +146,10 @@ server/server.js        servidor: sesiones, usuarios, administración y datos de
 app/index.template.html la app (una sola página)
 app/base-vacia.json     categorías por defecto de un usuario nuevo
 public/                 manifiesto, service worker e iconos de la PWA
+scripts/                genera la versión sin servidor (dist/index.html)
+movil/                  Android (Capacitor)
+escritorio/             Windows (Electron)
+.github/workflows/      compilación automática de las apps
 ```
 
 La app también funciona como archivo suelto: si se abre sin servidor, guarda los datos en el propio navegador.

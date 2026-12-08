@@ -1,0 +1,104 @@
+name: Apps (Android y Windows)
+
+# Se ejecuta al publicar una versión (etiqueta v1.2.3) o a mano desde la pestaña Actions.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+
+      - name: Lector de Excel
+        run: npm install --omit=dev --no-audit --no-fund
+
+      - name: Proyecto Android
+        working-directory: movil
+        run: |
+          npm install --no-audit --no-fund
+          npm run web
+          npx cap add android
+          npx capacitor-assets generate --android \
+            --iconBackgroundColor '#1a1024' --iconBackgroundColorDark '#1a1024' \
+            --splashBackgroundColor '#0e0b13' --splashBackgroundColorDark '#0e0b13'
+          npx cap sync android
+
+      - name: Versión
+        working-directory: movil/android/app
+        run: |
+          VER="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == tag ]] || VER="0.0.${GITHUB_RUN_NUMBER}"
+          sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"${VER}\"/" build.gradle
+          echo "VER=${VER}" >> "$GITHUB_ENV"
+
+      - name: Firmar y compilar
+        working-directory: movil
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KP: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KP" ]; then echo "::error::Faltan los secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASS (mira el README)"; exit 1; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/firma.p12"
+          npx cap build android --keystorepath "$RUNNER_TEMP/firma.p12" --keystorepass "$KP" \
+            --keystorealias controlgastos --keystorealiaspass "$KP" \
+            --androidreleasetype APK --signing-type apksigner
+          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | grep -i signed | head -1)
+          [ -n "$APK" ] || APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -1)
+          mkdir -p ../salida && cp "$APK" "../salida/Control-Gastos-${VER}.apk"
+          rm -f "$RUNNER_TEMP/firma.p12"
+
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: salida/*.apk }
+
+  windows:
+    name: Windows (instalador)
+    runs-on: windows-latest
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Lector de Excel
+        run: npm install --omit=dev --no-audit --no-fund
+
+      - name: Compilar
+        working-directory: escritorio
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          VER="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == tag ]] || VER="0.0.${GITHUB_RUN_NUMBER}"
+          npm install --no-audit --no-fund
+          npm version "$VER" --no-git-tag-version --allow-same-version
+          npm run dist
+
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: escritorio/release/*.exe }
+
+  publicar:
+    name: Publicar en Releases
+    if: github.ref_type == 'tag'
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: salida, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: salida/*
+          body: |
+            **Android:** descarga el `.apk` desde el móvil e instálalo (te pedirá permitir apps de esta fuente).
+            **Windows:** `Setup` instala la app; `portable` se abre sin instalar.
+
+            Estas versiones no usan servidor: los datos se guardan solo en ese aparato. Descarga una copia de vez en cuando en Ajustes → Copia de seguridad.

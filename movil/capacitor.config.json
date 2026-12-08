@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.caroudcg.controlgastos",
+  "appName": "Control Gastos",
+  "webDir": "www",
+  "backgroundColor": "#0e0b13",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto",
+    "allowMixedContent": false
+  }
+}

@@ -418,9 +418,11 @@ h3.pg{font:600 12px Inter,sans-serif;color:var(--mut);margin:16px 4px 6px;text-t
     <h2>Tu cuenta</h2>
     <div class="box"><div class="row"><span class="t"><b id="meNom"></b><small>Tus datos solo los ves tú. El administrador puede crear usuarios y poner una contraseña temporal, pero no ver tus movimientos.</small></span></div></div>
     <div class="acc-btns"><button class="btn" id="bPass">Cambiar contraseña</button><button class="btn" id="bSalir">Cerrar sesión</button><a class="btn" id="bAdmin" href="admin" hidden>Administrar usuarios</a></div>
+    </div>
+    <div id="copiaSec" hidden>
     <h2>Copia de seguridad</h2>
-    <p class="note">Descarga una copia con todos tus datos (cuentas, movimientos, ajustes). Si cargas una copia, sustituye lo que tienes ahora.</p>
-    <div class="acc-btns"><a class="btn" href="api/backup" download>Descargar copia</a><label class="btn" for="bCarga">Cargar copia o datos…</label><input type="file" id="bCarga" accept=".json,application/json" hidden></div>
+    <p class="note" id="copiaTxt">Descarga una copia con todos tus datos (cuentas, movimientos, ajustes). Si cargas una copia, sustituye lo que tienes ahora.</p>
+    <div class="acc-btns"><button class="btn" id="bDesc">Descargar copia</button><label class="btn" for="bCarga">Cargar copia o datos…</label><input type="file" id="bCarga" accept=".json,application/json" hidden></div>
     </div>
     <h2>Tus cuentas</h2>
     <p class="note">Las de <b>ahorro</b> se cuentan aparte. "Cómo llegan sus movimientos" le dice a la app qué extracto es de cada cuenta al importar.</p>
@@ -484,7 +486,6 @@ h3.pg{font:600 12px Inter,sans-serif;color:var(--mut);margin:16px 4px 6px;text-t
 <script type="application/json" id="me">__ME__</script>
 <script>
 {
-const D=JSON.parse(document.getElementById('data').textContent);
 const ME=(()=>{try{return JSON.parse(document.getElementById('me').textContent)}catch(e){return null}})();
 /* almacenamiento: en el servidor (si hay sesión) o en este navegador (archivo suelto) */
 const KV=(()=>{let o=null;try{o=JSON.parse(document.getElementById('kv').textContent)}catch(e){}
@@ -500,6 +501,10 @@ const KV=(()=>{let o=null;try{o=JSON.parse(document.getElementById('kv').textCon
   addEventListener('pagehide',send);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send();else mirar()});addEventListener('focus',mirar);
   addEventListener('beforeunload',e=>{if(Object.keys(pend).length||busy){send();e.preventDefault();e.returnValue=''}});
   return{srv:true,get:k=>k in o?o[k]:null,set:(k,v)=>{o[k]=v;pend[k]=v;clearTimeout(tm);tm=setTimeout(send,400)},del:k=>{delete o[k];pend[k]=null;clearTimeout(tm);tm=setTimeout(send,400)},flush:()=>send().then(()=>parado?new Promise(()=>{}):undefined)}})();
+const _ns0=(()=>{try{const x=JSON.parse(document.getElementById('data').textContent);return x.ns?x.ns+'-':''}catch(e){return ''}})();
+/* sin servidor, los datos de partida cargados desde una copia se guardan en el propio aparato */
+const BASE_TXT=(!KV.srv&&KV.get(_ns0+'midinero-base'))||document.getElementById('data').textContent;
+const D=JSON.parse(BASE_TXT);
 const NS=D.ns?D.ns+'-':'';
 const PDEF={accs:[{k:'ef',n:'Efectivo',t:'g',bank:'manual',open:0}],mods:{trabajo:0},cats:{ren:{},hid:[],extra:[]},pres:{},yo:'',done:0};
 let PRF=null;try{PRF=JSON.parse(KV.get(NS+'midinero-perfil')||'null')}catch(e){}
@@ -890,7 +895,7 @@ function classify(x,bank){const n=norm(x.txt);
   if(/inversiones, trf|trf\.periodica/.test(n)&&accBank('tr'))return{tr:accBank('tr')};
   {let c=guess(x.txt,x.m<0);if(c>=0&&!vis(c))c=x.m<0?C.otr:catByName('Otros ingresos');return{c,p:'',n:titleCase(x.txt),w:0}}}
 let IMP=null;
-async function readFile(f){if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX){await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=KV.srv&&!window.__xlsxCdn?'vendor/xlsx.full.min.js':'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{if(KV.srv&&!window.__xlsxCdn){window.__xlsxCdn=1;const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=ok;t.onerror=()=>ko(new Error('No se pudo cargar el lector de Excel.'));document.head.append(t)}else ko(new Error('No se pudo cargar el lector de Excel (hace falta internet).'))};document.head.append(s)})}
+async function readFile(f){if(/\.xlsx?$/i.test(f.name)){if(!window.XLSX){await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=!window.__xlsxCdn&&location.protocol!=='blob:'?'vendor/xlsx.full.min.js':'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{if(!window.__xlsxCdn){window.__xlsxCdn=1;const t=document.createElement('script');t.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';t.onload=ok;t.onerror=()=>ko(new Error('No se pudo cargar el lector de Excel.'));document.head.append(t)}else ko(new Error('No se pudo cargar el lector de Excel (hace falta internet).'))};document.head.append(s)})}
     const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}).filter(r=>r.some(c=>String(c).trim()))}
   return csvRows(await f.text())}
 async function handleFiles(files){const out=[];const errs=[];
@@ -1064,7 +1069,7 @@ renderPrf();
 
 if(!D.tx.length){$('cero').hidden=false;$('ceroTxt').hidden=false;$('resetBtn2').hidden=true}
 $('cero').addEventListener('click',()=>{if($('cero').dataset.ok!=='1'){$('cero').dataset.ok='1';$('cero').textContent='Toca otra vez para borrarlo todo';$('cero').style.borderColor='var(--red)';$('cero').style.color='var(--red)';return}
-  ['midinero-perfil','midinero-v3','midinero-cfg'].forEach(k=>{try{KV.del(NS+k)}catch(e){}});location.hash='';KV.flush().then(()=>location.reload())});
+  ['midinero-perfil','midinero-v3','midinero-cfg','midinero-base'].forEach(k=>{try{KV.del(NS+k)}catch(e){}});location.hash='';KV.flush().then(()=>location.reload())});
 
 /* ---------- cuenta (solo en el servidor) ---------- */
 if(KV.srv&&ME){$('cuentaSec').hidden=false;$('meNom').textContent='Has entrado como '+ME.name;$('bAdmin').hidden=!ME.admin;
@@ -1073,11 +1078,31 @@ if(KV.srv&&ME){$('cuentaSec').hidden=false;$('meNom').textContent='Has entrado c
   $('bPass').addEventListener('click',()=>{openSheet(`<h3 id="shTit">Cambiar contraseña</h3><label for="pw0">Contraseña actual</label><input class="in" id="pw0" type="password" autocomplete="current-password"><label for="pw1">Nueva (mínimo 8 caracteres)</label><input class="in" id="pw1" type="password" autocomplete="new-password"><label for="pw2">Repite la nueva</label><input class="in" id="pw2" type="password" autocomplete="new-password"><p class="note" id="pwE" style="color:var(--red)"></p><div class="acts"><span class="sp"></span><button class="btn" data-close>Cancelar</button><button class="btn pri" id="pwOk">Cambiar</button></div>`)});
   document.addEventListener('click',e=>{if(e.target.id!=='pwOk')return;const a=$('pw0').value,b=$('pw1').value;if(b.length<8)return $('pwE').textContent='La nueva necesita al menos 8 caracteres';if(b!==$('pw2').value)return $('pwE').textContent='Las dos nuevas no coinciden';
     api('api/password',{old:a,new:b}).then(()=>{closeSheet();toast('Contraseña cambiada')}).catch(er=>$('pwE').textContent=er.message)});
+
+}
+
+/* ---------- copia de seguridad (servidor y sin servidor) ---------- */
+const NATIVO=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+if(KV.srv||window.top===window){$('copiaSec').hidden=false;
+  if(!KV.srv)$('copiaTxt').innerHTML='Tus datos solo están en este aparato. <b>Descarga una copia de vez en cuando</b> y guárdala en otro sitio (Drive, correo, un USB): si borras la app o cambias de aparato, es lo único que los salva. Si cargas una copia, sustituye lo que tienes ahora.';
+  const kvMios=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(NS+'midinero-')&&k!==NS+'midinero-base')o[k]=localStorage.getItem(k)}}catch(e){}return o};
+  const nombre=()=>`control-gastos-${new Date().toISOString().slice(0,10)}.json`;
+  $('bDesc').addEventListener('click',async()=>{if(KV.srv){await KV.flush();location.href='api/backup';return}
+    const txt=JSON.stringify({tipo:'copia',v:1,fecha:new Date().toISOString(),base:JSON.parse(BASE_TXT),kv:kvMios()});
+    if(NATIVO&&Capacitor.Plugins.Filesystem&&Capacitor.Plugins.Share){try{const r=await Capacitor.Plugins.Filesystem.writeFile({path:nombre(),data:txt,directory:'CACHE',encoding:'utf8'});await Capacitor.Plugins.Share.share({title:'Copia de Control Gastos',url:r.uri,dialogTitle:'Guardar la copia en…'});return}catch(er){if(/cancel/i.test(er&&er.message||''))return;toast('No se pudo compartir la copia')}return}
+    const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=nombre();document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Copia descargada')});
   $('bCarga').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(er){return toast('Ese archivo no es una copia válida')}
     const esCopia=j&&j.tipo==='copia',base=esCopia?j.base:(j&&j.base)||j;if(!base||!Array.isArray(base.tx)||!Array.isArray(base.cats))return toast('Ese archivo no es una copia válida');
     openSheet(`<h3 id="shTit">¿Cargar ${esc(f.name)}?</h3><p>${esCopia?'Es una copia completa: sustituye tus movimientos, cuentas y ajustes por los de la copia.':`Trae ${base.tx.length} movimientos. Sustituye tus datos de partida; lo que hayas apuntado o importado en la app se mantiene y, si algo ya viene en el archivo, no se duplica.`}</p><div class="acts"><span class="sp"></span><button class="btn" data-close>Cancelar</button><button class="btn pri" id="cgOk">Cargar</button></div>`);
-    $('cgOk').onclick=()=>{$('cgOk').disabled=true;KV.flush().then(()=>api('api/backup',esCopia?j:{tipo:'base',base})).then(()=>location.reload()).catch(er=>{closeSheet();toast('No se pudo cargar: '+er.message)})}});
+    $('cgOk').onclick=()=>{$('cgOk').disabled=true;
+      if(KV.srv){const api=(u,b)=>fetch(u,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-App':'1'},body:JSON.stringify(b)}).then(async r=>{const x=await r.json().catch(()=>({}));if(!r.ok)throw new Error(x.error||'Error '+r.status);return x});
+        KV.flush().then(()=>api('api/backup',esCopia?j:{tipo:'base',base})).then(()=>location.reload()).catch(er=>{closeSheet();toast('No se pudo cargar: '+er.message)});return}
+      try{const bns=base.ns?base.ns+'-':'';if(bns!==NS)throw new Error('copia de otra versión');
+        if(esCopia){Object.keys(kvMios()).forEach(k=>localStorage.removeItem(k));for(const[k,v]of Object.entries(j.kv||{}))if(typeof v==='string'&&k.startsWith(NS+'midinero-'))localStorage.setItem(k,v)}
+        localStorage.setItem(NS+'midinero-base',JSON.stringify(base));location.reload()}catch(er){closeSheet();toast('No se pudo cargar: '+(er.message||'sin espacio'))}}});
 }
+/* botón atrás de Android */
+if(NATIVO&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener('backButton',()=>{const sh=document.querySelector('[data-close]');if(sh&&sh.offsetParent){sh.click();return}if(location.hash&&location.hash!=='#inicio'){location.hash='inicio';return}Capacitor.Plugins.App.exitApp()});
 /* ---------- primera vez: asistente ---------- */
 if(!PRF.done){
   const PRE=[['Abanca','abanca','g'],['Tarjeta Abanca','abanca-visa','g'],['Santander','santander','g'],['BBVA','otro','g'],['CaixaBank','otro','g'],['ING','otro','g'],['Sabadell','otro','g'],['Unicaja','otro','g'],['Revolut','otro','g'],['Trade Republic','tr','a'],['MyInvestor','otro','a'],['Efectivo','manual','g']];

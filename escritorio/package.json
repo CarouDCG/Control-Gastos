@@ -1,0 +1,27 @@
+{
+  "name": "control-gastos",
+  "productName": "Control Gastos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Control Gastos para Windows, sin servidor",
+  "author": "CarouDCG",
+  "main": "main.js",
+  "scripts": {
+    "web": "node ../scripts/build-standalone.js app",
+    "start": "npm run web && electron .",
+    "dist": "npm run web && electron-builder --win nsis portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "io.github.caroudcg.controlgastos",
+    "productName": "Control Gastos",
+    "files": ["main.js", "app/**/*"],
+    "directories": { "output": "release", "buildResources": "build" },
+    "win": { "icon": "build/icon.png", "artifactName": "Control-Gastos-${version}-${arch}-${target}.${ext}" },
+    "nsis": { "oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "shortcutName": "Control Gastos" },
+    "portable": { "artifactName": "Control-Gastos-${version}-portable.exe" }
+  }
+}
