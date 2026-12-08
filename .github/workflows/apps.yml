@@ -41,6 +41,10 @@ jobs:
           # Permite conectar con un servidor de casa por http (sin https)
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           grep -c usesCleartextTraffic android/app/src/main/AndroidManifest.xml
+          # Que el teclado no tape los formularios
+          cp android-extra/MainActivity.java android/app/src/main/java/io/github/caroudcg/controlgastos/MainActivity.java
+          sed -i -E 's/android:windowSoftInputMode="[^"]*"/android:windowSoftInputMode="adjustResize"/' android/app/src/main/AndroidManifest.xml
+          grep -q windowSoftInputMode android/app/src/main/AndroidManifest.xml || sed -i 's/<activity/<activity android:windowSoftInputMode="adjustResize"/' android/app/src/main/AndroidManifest.xml
 
       - name: Versión
         working-directory: movil/android/app

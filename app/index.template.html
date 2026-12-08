@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mi dinero app</title>
 <!--PWA-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -823,7 +823,11 @@ $('guardar').addEventListener('click',()=>{const v=Math.round(parseFloat(cents.r
 
 /* ---------- hoja de edición ---------- */
 const sheet=$('sheet'),pan=$('pan');
-function openSheet(html){pan.innerHTML=html;sheet.hidden=false;const f=pan.querySelector('input,select');if(f)f.focus()}
+function openSheet(html){pan.innerHTML=html;sheet.hidden=false;pan.scrollTop=0;ajustaSheet();if(matchMedia('(pointer:fine)').matches){const f=pan.querySelector('input,select');if(f)f.focus()}}
+/* con el teclado del móvil abierto, la ficha ocupa solo el hueco visible */
+function ajustaSheet(){const vv=window.visualViewport;if(!vv||sheet.hidden)return;sheet.style.top=vv.offsetTop+'px';sheet.style.height=vv.height+'px';sheet.style.bottom='auto';pan.style.maxHeight=Math.max(200,vv.height-16)+'px'}
+if(window.visualViewport){visualViewport.addEventListener('resize',ajustaSheet);visualViewport.addEventListener('scroll',ajustaSheet)}
+pan.addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea'))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300)});
 function closeSheet(){sheet.hidden=true;pan.innerHTML=''}
 sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('[data-close]'))closeSheet()});
 const catOpts=sel=>D.cats.map((c,i)=>!vis(i)&&i!==sel?'':`<option value="${i}" ${i===sel?'selected':''}>${esc(c[2]?'Ingreso · ':'')}${esc(c[0])}</option>`).join('');
