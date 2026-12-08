@@ -5,6 +5,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión a publicar en Releases (por ejemplo 1.0.0). Vacío = solo compilar.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -36,8 +41,9 @@ jobs:
 
       - name: Versión
         working-directory: movil/android/app
+        env: { INPUT_VER: '${{ inputs.version }}' }
         run: |
-          VER="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == tag ]] || VER="0.0.${GITHUB_RUN_NUMBER}"
+          VER="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == tag ]] || VER="${INPUT_VER:-0.0.${GITHUB_RUN_NUMBER}}"
           sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"${VER}\"/" build.gradle
           echo "VER=${VER}" >> "$GITHUB_ENV"
 
@@ -77,8 +83,9 @@ jobs:
         working-directory: escritorio
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          INPUT_VER: ${{ inputs.version }}
         run: |
-          VER="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == tag ]] || VER="0.0.${GITHUB_RUN_NUMBER}"
+          VER="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == tag ]] || VER="${INPUT_VER:-0.0.${GITHUB_RUN_NUMBER}}"
           npm install --no-audit --no-fund
           npm version "$VER" --no-git-tag-version --allow-same-version
           npm run dist
@@ -88,7 +95,7 @@ jobs:
 
   publicar:
     name: Publicar en Releases
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || inputs.version != ''
     needs: [android, windows]
     runs-on: ubuntu-latest
     steps:
@@ -96,6 +103,9 @@ jobs:
         with: { path: salida, merge-multiple: true }
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+          name: Control Gastos ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
+          target_commitish: ${{ github.sha }}
           files: salida/*
           body: |
             **Android:** descarga el `.apk` desde el móvil e instálalo (te pedirá permitir apps de esta fuente).
