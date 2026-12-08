@@ -7,13 +7,14 @@ services:
     container_name: control-gastos
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      # Puerto del servidor donde abrirás la app. Cámbialo con la variable PUERTO en Portainer.
+      - "${PUERTO:-8095}:3000"
     environment:
       - TZ=Europe/Madrid
       # Pon 1 si lo sirves detrás de un proxy inverso (Nginx Proxy Manager, Traefik, Caddy…)
-      - TRUST_PROXY=0
+      - TRUST_PROXY=${TRUST_PROXY:-0}
       # Vacío = automático (cookie Secure solo con https). 1 = siempre Secure.
-      - COOKIE_SECURE=
+      - COOKIE_SECURE=${COOKIE_SECURE:-}
     volumes:
       # Volumen gestionado por Docker: funciona sin tocar permisos.
       - cg-datos:/data

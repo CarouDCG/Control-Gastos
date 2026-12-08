@@ -26,7 +26,7 @@ cd control-gastos
 docker compose up -d --build
 ```
 
-Abre `http://IP-DE-TU-SERVIDOR:3000`.
+Abre `http://IP-DE-TU-SERVIDOR:8095`. Si ese puerto ya lo usas, define la variable `PUERTO` (en Portainer, en *Environment variables* del stack; o en un archivo `.env` junto al compose).
 
 ### Primer uso
 
@@ -66,7 +66,7 @@ Para **instalarla como app en el móvil**, el navegador exige **HTTPS** (o `loca
 - **VPN de casa** (Tailscale, WireGuard). Con Tailscale, `tailscale serve` te da HTTPS sin abrir puertos. Es la opción recomendada.
 - **Proxy inverso con certificado** (Nginx Proxy Manager, Caddy, Traefik). En ese caso pon `TRUST_PROXY=1` en `docker-compose.yml` para que la app vea la IP real y sepa que va por HTTPS.
 
-No recomendamos exponer el puerto 3000 directamente a internet.
+No recomendamos exponer el puerto de la app directamente a internet.
 
 ## Actualizar
 
@@ -81,6 +81,7 @@ Los datos están en el volumen, así que no se pierden al actualizar.
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
+| `PUERTO` | `8095` | Puerto del servidor donde se abre la app (docker-compose) |
 | `PORT` | `3000` | Puerto dentro del contenedor |
 | `DATA_DIR` | `/data` | Dónde se guardan los datos |
 | `TRUST_PROXY` | `0` | `1` si está detrás de un proxy inverso |
