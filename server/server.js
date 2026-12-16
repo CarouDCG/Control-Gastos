@@ -292,6 +292,16 @@ async function handle(req, res) {
     kv.rev++; writeJSON(path.join(userDir(me.id), 'kv.json'), kv);
     return json(res, 200, { rev: kv.rev });
   }
+  /* resumen para el widget de Android: lo escribe la app, lo lee el widget con la misma sesión */
+  if (m === 'PUT' && p === '/api/widget-data') {
+    const b = await readBody(req); const txt = JSON.stringify(b);
+    if (!b || typeof b !== 'object' || txt.length > 20000) return json(res, 400, { error: 'Petición no válida' });
+    writeJSON(path.join(userDir(me.id), 'widget.json'), b); return json(res, 200, { ok: true });
+  }
+  if (m === 'GET' && p === '/api/widget') {
+    const w = readJSON(path.join(userDir(me.id), 'widget.json'), null);
+    return w ? json(res, 200, w) : json(res, 404, { error: 'Aún no hay datos: abre la app una vez' });
+  }
   if (m === 'GET' && p === '/api/backup') {
     const kv = loadKv(me.id);
     const body = JSON.stringify({ tipo: 'copia', v: 1, fecha: new Date().toISOString(), usuario: me.name, base: loadBase(me.id), kv: kv.data });

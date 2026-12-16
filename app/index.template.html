@@ -590,7 +590,7 @@ function addTransfer(d,from,to,amt,n){const g=nid();addTx({d,a:from,m:-amt,o:to,
 const isTr=t=>!!t.o;
 
 /* ---------- cálculos ---------- */
-function mesStats(ym,txs,skipBig){let ing=0,gas=0;for(const t of txs){if(Math.floor(t.d/100)!==ym||isTr(t))continue;if(t.c<0){if(t.m<0)gas-=t.m;continue}if(isNeu(t.c))continue;const c=cat(t.c);if(c[2])ing+=t.m;else if(!isInv(t.c)){if(skipBig&&t.m<=-40000)continue;gas-=t.m}}return{ing,gas,ah:ing-gas}}
+function mesStats(ym,txs,skipBig){let ing=0,gas=0;for(const t of txs){if(Math.floor(t.d/100)!==ym||isTr(t))continue;if(t.c<0||!D.cats[t.c]){if(t.m<0)gas-=t.m;else ing+=t.m;continue}if(isNeu(t.c))continue;const c=cat(t.c);if(c[2])ing+=t.m;else if(!isInv(t.c)){if(skipBig&&t.m<=-40000)continue;gas-=t.m}}return{ing,gas,ah:ing-gas}}
 const prevMonths=(ym,n)=>{const r=[];for(let i=n;i>=1;i--){let y=Math.floor(ym/100),m=ym%100-i;while(m<1){m+=12;y--}r.push(y*100+m)}return r};
 function balances(txs){const b={};for(const k in ACC)b[k]=D.open[k]||0;for(const t of txs)b[t.a]+=t.m;return b}
 
@@ -617,7 +617,7 @@ function occRow(o){const r=o.r;const sub=r.k==='t'?`Traspaso ${ACC[r.a]} → ${A
   return `<div class="row"><span class="t"><b>${esc(r.name)}</b><small>${stHtml(o)} ${esc(fecha(o.d))} · ${esc(sub)}</small></span><span class="amt">${r.var&&!o.paid?'≈ ':''}${eur2.format(o.amt/100)}</span>${!o.paid?`<button class="btn sm" data-pay="${esc(r.id)}|${o.d}">Apuntar</button>`:''}</div>`}
 
 function render(){
-  const txs=all(),ym=Math.floor(today/100),s=mesStats(ym,txs);
+  const txs=all(),ym=Math.floor(today/100),s=mesStats(ym,txs);setTimeout(()=>widgetResumen(txs,s,ym),0);
   const pm=prevMonths(ym,12),media=pm.reduce((a,p)=>a+mesStats(p,txs).gas,0)/12;
   const mStart=ym*100+1,mEnd=ym*100+31;
   const sch=schedule(txs,mStart,mEnd);const queda=sch.filter(o=>!o.paid&&o.r.k==='g').reduce((a,o)=>a+o.amt,0);
@@ -1188,6 +1188,16 @@ if(!KV.srv&&ENAPP){
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-sincat]'))return;$('buscar').value='sin categoría';go('movs');renderLista()});
 pan.addEventListener('change',e=>{if(e.target.id!=='eTo')return;const tr=!!e.target.value;['eCw','ePw'].forEach(id=>{if($(id))$(id).style.display=tr?'none':''})});
+
+/* ---------- resumen para el widget de Android ---------- */
+let _wLast='';
+function widgetResumen(txs,s,ym){try{const b=balances(txs);
+  const w={v:1,mes:cap(MESES[ym%100-1])+' '+Math.floor(ym/100),ahorro:s.ah,entro:s.ing,gastado:s.gas,
+    cuentas:PRF.accs.map(a=>({n:a.n,s:b[a.k]||0,t:a.t==='a'?'a':'g'})),act:Date.now()};
+  const key=JSON.stringify({...w,act:0});if(key===_wLast)return;_wLast=key;const txt=JSON.stringify(w);
+  if(KV.srv)fetch('api/widget-data',{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json','X-App':'1'},body:txt}).catch(()=>{_wLast=''});
+  else if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Preferences)Capacitor.Plugins.Preferences.set({key:'cg-widget',value:txt}).catch(()=>{});
+}catch(e){}}
 /* ---------- primera vez: asistente ---------- */
 if(!PRF.done){
   const PRE=[['Abanca','abanca','g'],['Tarjeta Abanca','abanca-visa','g'],['Santander','santander','g'],['BBVA','otro','g'],['CaixaBank','otro','g'],['ING','otro','g'],['Sabadell','otro','g'],['Unicaja','otro','g'],['Revolut','otro','g'],['Trade Republic','tr','a'],['MyInvestor','otro','a'],['Efectivo','manual','g']];

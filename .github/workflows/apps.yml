@@ -43,6 +43,16 @@ jobs:
           grep -c usesCleartextTraffic android/app/src/main/AndroidManifest.xml
           # Que el teclado no tape los formularios
           cp android-extra/MainActivity.java android/app/src/main/java/io/github/caroudcg/controlgastos/MainActivity.java
+          # Widget de la pantalla de inicio
+          cp android-extra/GastosWidget.java android/app/src/main/java/io/github/caroudcg/controlgastos/
+          cp -r android-extra/res/. android/app/src/main/res/
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
+          r='''<receiver android:name=".GastosWidget" android:exported="false" android:label="Control Gastos"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_gastos_info" /></receiver>'''
+          if 'GastosWidget' not in s: s=s.replace('</application>',r+'\n    </application>',1)
+          open(p,'w').write(s)
+          PY
+          grep -c GastosWidget android/app/src/main/AndroidManifest.xml
           sed -i -E 's/android:windowSoftInputMode="[^"]*"/android:windowSoftInputMode="adjustResize"/' android/app/src/main/AndroidManifest.xml
           grep -q windowSoftInputMode android/app/src/main/AndroidManifest.xml || sed -i 's/<activity/<activity android:windowSoftInputMode="adjustResize"/' android/app/src/main/AndroidManifest.xml
 
