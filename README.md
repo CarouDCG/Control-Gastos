@@ -12,6 +12,9 @@ App de gastos y ahorro para instalar en tu propio servidor. Un solo servidor sir
 - **Gastos compartidos:** "lo pagué por más gente" y una lista de lo que te deben.
 - **Límites** por categoría, opcionales. La app los propone a partir de tu media y cada mes te hace un repaso sin paños calientes (se puede quitar en Ajustes).
 - **Resumen** por mes, trimestre, 6 meses o año: cuánto ahorras, en qué se va y cómo cuadra tu dinero.
+- **Mi plan:** los límites juntos en Inicio, con lo que te queda y en qué te estás pasando.
+- **Tarjeta de crédito:** cada cargo cuenta solo las compras hasta el día de cierre. La app lo deduce de los cargos anteriores y se puede cambiar en Ajustes.
+- **Taller** (opcional): pedidos de lo que haces para vender (impresión 3D, manualidades…), con coste, precio recomendado y beneficio.
 - **Trabajo** (opcional): extras de la nómina (km, dietas, peajes…) que restan del gasto correspondiente, y compras pagadas con dietas.
 - **Instalable en el móvil** como app (PWA).
 
