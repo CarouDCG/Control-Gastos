@@ -43,7 +43,8 @@ public class GastosWidget extends AppWidgetProvider {
     static synchronized void actualizar(Context ctx) {
         AppWidgetManager m = AppWidgetManager.getInstance(ctx);
         int[] ids = m.getAppWidgetIds(new ComponentName(ctx, GastosWidget.class));
-        if (ids == null || ids.length == 0) return;
+        int[] mini = m.getAppWidgetIds(new ComponentName(ctx, GastarWidget.class));
+        if (ids.length == 0 && mini.length == 0) return;
         SharedPreferences p = ctx.getSharedPreferences(MainActivity.PREFS, Context.MODE_PRIVATE);
         String server = p.getString("server", null);
         String json = null;
@@ -58,6 +59,10 @@ public class GastosWidget extends AppWidgetProvider {
         if (json == null && server != null) { json = p.getString("ultimo", null); viejo = json != null; }
         RemoteViews v = vista(ctx, json, viejo, p.getLong("cuando", 0));
         for (int id : ids) m.updateAppWidget(id, v);
+        if (mini.length > 0) {
+            RemoteViews g = GastarWidget.vista(ctx, json, viejo);
+            for (int id : mini) m.updateAppWidget(id, g);
+        }
     }
 
     private static String pedir(String url) throws Exception {
@@ -86,7 +91,7 @@ public class GastosWidget extends AppWidgetProvider {
         return signo && cents > 0 ? "+" + s : s;
     }
 
-    private static PendingIntent abrir(Context ctx, boolean apuntar) {
+    static PendingIntent abrir(Context ctx, boolean apuntar) {
         Intent i = new Intent(ctx, MainActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         if (apuntar) i.putExtra("abrir", "apuntar");

@@ -15,6 +15,7 @@ const html = tpl
   .replace('__ME__', 'null');
 fs.mkdirSync(path.join(out, 'vendor'), { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), html);
+fs.copyFileSync(path.join(ROOT, 'public', 'mini.html'), path.join(out, 'mini.html'));
 const xlsx = path.join(ROOT, 'node_modules', 'xlsx', 'dist', 'xlsx.full.min.js');
 if (fs.existsSync(xlsx)) fs.copyFileSync(xlsx, path.join(out, 'vendor', 'xlsx.full.min.js'));
 else console.warn('Aviso: sin node_modules/xlsx; los extractos .xlsx necesitarán internet.');

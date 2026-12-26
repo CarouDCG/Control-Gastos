@@ -3,7 +3,7 @@
   "productName": "Control Gastos",
   "version": "1.0.0",
   "private": true,
-  "description": "Control Gastos para Windows, sin servidor",
+  "description": "Control Gastos para Windows",
   "author": "CarouDCG",
   "main": "main.js",
   "scripts": {

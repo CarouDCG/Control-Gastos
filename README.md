@@ -5,9 +5,12 @@ App de gastos y ahorro para instalar en tu propio servidor. Un solo servidor sir
 - **Apuntar rápido:** teclado de importe, categoría y cuenta en tres toques. Lo pensado para apuntar a mano es el efectivo.
 - **Importar extractos** de Abanca (cuenta y tarjeta), Santander (.xlsx), Trade Republic y PayPal, o de cualquier banco cuyo CSV tenga fecha, concepto e importe. No duplica: puedes mandar meses repetidos.
 - **Cuentas para gastar y de ahorro, separadas**, con traspasos entre ellas.
-- **Pagos fijos** (recibos, suscripciones, préstamo) con su estado del mes.
+- **Hoy puedes gastar:** lo que queda en tus cuentas hasta la próxima nómina, quitando fijos, ahorro y gastos anuales, repartido entre los días que faltan.
+- **Pagos fijos** (recibos, suscripciones, préstamo) con su estado del mes, y lo que sale el mes que viene.
+- **Hucha de gastos anuales:** seguros, ITV o impuestos repartidos en doce meses.
+- **Devoluciones y cobros:** lo que te devuelven resta del gasto original; para lo que pagas entre varios, una lista de quién ha pagado.
 - **Gastos compartidos:** "lo pagué por más gente" y una lista de lo que te deben.
-- **Presupuestos** por categoría, opcionales.
+- **Límites** por categoría, opcionales. La app los propone a partir de tu media y cada mes te hace un repaso sin paños calientes (se puede quitar en Ajustes).
 - **Resumen** por mes, trimestre, 6 meses o año: cuánto ahorras, en qué se va y cómo cuadra tu dinero.
 - **Trabajo** (opcional): extras de la nómina (km, dietas, peajes…) que restan del gasto correspondiente, y compras pagadas con dietas.
 - **Instalable en el móvil** como app (PWA).
@@ -107,6 +110,14 @@ Para quien no quiera montar un servidor, la misma app viene empaquetada:
 - **Windows:** un instalador (`Setup`) o una versión `portable` que se abre sin instalar.
 
 Se descargan desde **Releases** en GitHub. En estas versiones **los datos se guardan solo en ese aparato**, así que conviene descargar una copia de vez en cuando (Ajustes → Copia de seguridad) y guardarla en otro sitio. Con esa copia puedes pasar tus datos de un aparato a otro o al servidor.
+
+### Widgets
+
+- **Android:** mantén pulsada la pantalla de inicio → Widgets → Control Gastos. Hay dos: «Hoy puedes gastar» (pequeño) y «Mes y cuentas».
+- **Windows:** Ajustes → Widget en el escritorio → Mostrar el widget. Es una ventanita siempre visible que puedes mover; desde el icono junto al reloj se puede quitar o hacer que salga al encender el ordenador.
+- **En el navegador**, con servidor: `http://IP-DE-TU-SERVIDOR:8095/mini`.
+
+Funcionan con servidor y sin él. Con servidor usan la misma sesión con la que has entrado en la app.
 
 En iPhone, lo práctico es usar la versión de servidor y añadirla a la pantalla de inicio desde Safari.
 

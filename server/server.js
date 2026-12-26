@@ -201,6 +201,8 @@ function appHtml(u) {
 /* ---------- archivos estáticos ---------- */
 const STATIC = {
   '/manifest.webmanifest': [path.join(PUB_DIR, 'manifest.webmanifest'), 'application/manifest+json'],
+  // ventanita con lo que puedes gastar hoy: no lleva datos, los pide a /api/widget con la sesión del usuario
+  '/mini': [path.join(PUB_DIR, 'mini.html'), 'text/html; charset=utf-8'],
   '/sw.js': [path.join(PUB_DIR, 'sw.js'), 'text/javascript; charset=utf-8'],
   '/icon-192.png': [path.join(PUB_DIR, 'icon-192.png'), 'image/png'],
   '/icon-512.png': [path.join(PUB_DIR, 'icon-512.png'), 'image/png'],
@@ -210,7 +212,7 @@ function serveStatic(res, p) {
   const [f, type] = STATIC[p];
   fs.readFile(f, (err, buf) => {
     if (err) return send(res, 404, 'No encontrado', 'text/plain; charset=utf-8');
-    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': p === '/sw.js' ? 'no-cache' : 'public, max-age=86400', ...SEC_HEADERS });
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': p === '/sw.js' || p === '/mini' ? 'no-cache' : 'public, max-age=86400', ...SEC_HEADERS });
     res.end(buf);
   });
 }
@@ -292,7 +294,7 @@ async function handle(req, res) {
     kv.rev++; writeJSON(path.join(userDir(me.id), 'kv.json'), kv);
     return json(res, 200, { rev: kv.rev });
   }
-  /* resumen para el widget de Android: lo escribe la app, lo lee el widget con la misma sesión */
+  /* resumen para los widgets (Android y Windows): lo escribe la app, lo lee el widget con la misma sesión */
   if (m === 'PUT' && p === '/api/widget-data') {
     const b = await readBody(req); const txt = JSON.stringify(b);
     if (!b || typeof b !== 'object' || txt.length > 20000) return json(res, 400, { error: 'Petición no válida' });
