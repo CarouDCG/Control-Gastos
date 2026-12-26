@@ -79,14 +79,21 @@ jobs:
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KP: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          # Huella del certificado (es pública, va dentro de cada APK)
+          FIRMA: ${{ vars.ANDROID_FIRMA_SHA256 || 'd42feea4df823dd1b317ce9eecc2bc3ac54f9a6ccfcc73608d7e6cb0bc595509' }}
         run: |
           if [ -z "$KS" ] || [ -z "$KP" ]; then echo "::error::Faltan los secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASS (mira el README)"; exit 1; fi
           echo "$KS" | base64 -d > "$RUNNER_TEMP/firma.p12"
           npx cap build android --keystorepath "$RUNNER_TEMP/firma.p12" --keystorepass "$KP" \
             --keystorealias controlgastos --keystorealiaspass "$KP" \
             --androidreleasetype APK --signing-type apksigner
-          APK=$(find android/app/build/outputs/apk/release -name '*.apk' | grep -i signed | head -1)
-          [ -n "$APK" ] || APK=$(find android/app/build/outputs/apk/release -name '*.apk' | head -1)
+          ls -la android/app/build/outputs/apk/release
+          # Solo vale el firmado: «unsigned» también contiene «signed», así que se busca el nombre exacto
+          APK=$(find android/app/build/outputs/apk/release -name '*-signed.apk' | head -1)
+          [ -n "$APK" ] || { echo "::error::No hay APK firmado"; exit 1; }
+          # Tiene que llevar la firma de siempre; si no, el móvil no deja actualizar
+          apksigner verify --print-certs "$APK" | tee "$RUNNER_TEMP/firma.txt"
+          grep -qi "$FIRMA" "$RUNNER_TEMP/firma.txt" || { echo "::error::El APK no lleva la firma de siempre"; exit 1; }
           mkdir -p ../salida && cp "$APK" "../salida/Control-Gastos-${VER}.apk"
           rm -f "$RUNNER_TEMP/firma.p12"
 
