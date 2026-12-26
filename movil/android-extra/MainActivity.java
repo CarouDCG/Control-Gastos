@@ -82,6 +82,13 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onResume() {
+        super.onResume();
+        Actualizador.seguir(this);
+        Actualizador.buscar(this);
+    }
+
+    @Override
     public void onPause() {
         super.onPause();
         try { CookieManager.getInstance().flush(); } catch (Exception e) { }

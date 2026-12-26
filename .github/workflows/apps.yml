@@ -44,13 +44,16 @@ jobs:
           # Que el teclado no tape los formularios
           cp android-extra/MainActivity.java android/app/src/main/java/io/github/caroudcg/controlgastos/MainActivity.java
           # Widget de la pantalla de inicio
-          cp android-extra/GastosWidget.java android-extra/GastarWidget.java android/app/src/main/java/io/github/caroudcg/controlgastos/
+          cp android-extra/GastosWidget.java android-extra/GastarWidget.java android-extra/Actualizador.java android/app/src/main/java/io/github/caroudcg/controlgastos/
           cp -r android-extra/res/. android/app/src/main/res/
           python3 - <<'PY'
           p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
           w=lambda n,t,x:f'''<receiver android:name=".{n}" android:exported="false" android:label="{t}"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/{x}" /></receiver>'''
           r=w('GastosWidget','Mes y cuentas','widget_gastos_info')+w('GastarWidget','Hoy puedes gastar','widget_gastar_info')
           if 'GastosWidget' not in s: s=s.replace('</application>',r+'\n    </application>',1)
+          # Para instalar las versiones nuevas que baja la propia app
+          if 'REQUEST_INSTALL_PACKAGES' not in s: s=s.replace('</manifest>','    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>',1)
+          assert '.fileprovider' in s and 'cache-path' in open('android/app/src/main/res/xml/file_paths.xml').read()
           open(p,'w').write(s)
           PY
           grep -c GastarWidget android/app/src/main/AndroidManifest.xml
@@ -64,6 +67,9 @@ jobs:
           VER="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == tag ]] || VER="${INPUT_VER:-0.0.${GITHUB_RUN_NUMBER}}"
           sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"${VER}\"/" build.gradle
           echo "VER=${VER}" >> "$GITHUB_ENV"
+          # La app sabe qué versión es
+          sed -i "s#ControlGastosApp/android\"#ControlGastosApp/android/${VER}\"#" src/main/assets/capacitor.config.json
+          grep -c "android/${VER}" src/main/assets/capacitor.config.json
 
       - name: Herramientas de firma
         run: echo "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)" >> "$GITHUB_PATH"
@@ -112,7 +118,12 @@ jobs:
           npm run dist
 
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: escritorio/release/*.exe }
+        with:
+          name: windows
+          path: |
+            escritorio/release/*.exe
+            escritorio/release/*.blockmap
+            escritorio/release/latest.yml
 
   publicar:
     name: Publicar en Releases
@@ -131,5 +142,7 @@ jobs:
           body: |
             **Android:** descarga el `.apk` desde el móvil e instálalo (te pedirá permitir apps de esta fuente).
             **Windows:** `Setup` instala la app; `portable` se abre sin instalar.
+
+            Desde la 1.6.0 las apps se actualizan solas: avisan cuando hay una versión nueva.
 
             Al abrirlas eliges: guardar los datos en ese aparato o conectar con tu servidor. Sin servidor, los datos se guardan solo en ese aparato. Descarga una copia de vez en cuando en Ajustes → Copia de seguridad.

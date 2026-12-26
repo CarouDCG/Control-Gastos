@@ -8,7 +8,8 @@ App de gastos y ahorro para instalar en tu propio servidor. Un solo servidor sir
 - **Hoy puedes gastar:** lo que queda en tus cuentas hasta la próxima nómina, quitando fijos, ahorro y gastos anuales, repartido entre los días que faltan.
 - **Pagos fijos** (recibos, suscripciones, préstamo) con su estado del mes, y lo que sale el mes que viene.
 - **Hucha de gastos anuales:** seguros, ITV o impuestos repartidos en doce meses.
-- **Devoluciones y cobros:** lo que te devuelven resta del gasto original; para lo que pagas entre varios, una lista de quién ha pagado.
+- **Devoluciones:** lo que te devuelven resta del gasto original.
+- **Te deben:** apuntas quién y cuánto, y se queda ahí hasta que lo cobres, entero o en parte. Lo que te pagan cada mes o cada año (una suscripción a medias) se renueva solo.
 - **Gastos compartidos:** "lo pagué por más gente" y una lista de lo que te deben.
 - **Límites** por categoría, opcionales. La app los propone a partir de tu media y cada mes te hace un repaso sin paños calientes (se puede quitar en Ajustes).
 - **Resumen** por mes, trimestre, 6 meses o año: cuánto ahorras, en qué se va y cómo cuadra tu dinero.
@@ -123,6 +124,17 @@ Se descargan desde **Releases** en GitHub. En estas versiones **los datos se gua
 Funcionan con servidor y sin él. Con servidor usan la misma sesión con la que has entrado en la app.
 
 En iPhone, lo práctico es usar la versión de servidor y añadirla a la pantalla de inicio desde Safari.
+
+### Actualizaciones
+
+Desde la 1.6.0, las apps miran si hay una versión nueva en **Releases** y avisan:
+
+- **Windows (instalador):** la baja sola y se instala al aceptar o al cerrar la app. La versión portable solo avisa y abre la descarga.
+- **Android:** la baja y abre el instalador. La primera vez hay que permitir a la app instalar aplicaciones; Android pide confirmación siempre.
+
+Para que funcione, el repositorio (o al menos sus Releases) tiene que ser **público**: con uno privado haría falta meter una clave dentro de la app, y cualquiera podría sacarla.
+
+El servidor se puede actualizar solo desde Portainer: en el stack, activa **GitOps updates → Polling**.
 
 ### Cómo se compilan
 

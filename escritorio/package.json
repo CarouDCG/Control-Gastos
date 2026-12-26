@@ -38,6 +38,16 @@
     },
     "portable": {
       "artifactName": "Control-Gastos-${version}-portable.exe"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "CarouDCG",
+        "repo": "Control-Gastos"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
   }
 }

@@ -2,7 +2,7 @@
 // Sin servidor, los datos se guardan en %APPDATA%\Control Gastos (solo en este ordenador).
 // Con servidor, la ventana abre la dirección de tu servidor.
 'use strict';
-const { app, BrowserWindow, shell, Menu, Tray, screen, nativeImage } = require('electron');
+const { app, BrowserWindow, shell, Menu, Tray, screen, nativeImage, dialog, net } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 
@@ -28,6 +28,7 @@ function abreEnlace({ url }) {
     else if (que === 'mini-no') ponMini(false);
     else if (que === 'apuntar') verApp('apuntar');
     else if (que === 'abrir') verApp();
+    else if (que === 'actualizar') buscaVersion(true);
     return { action: 'deny' };
   }
   if (esWeb(url)) shell.openExternal(url);
@@ -126,9 +127,50 @@ function menu() {
     { type: 'separator' },
     { label: 'Widget siempre visible', type: 'checkbox', checked: !!cfg.mini, click: (i) => ponMini(i.checked) },
     { label: 'Mostrarlo al encender el ordenador', type: 'checkbox', checked: login, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked, path: EXE, args: ['--widget'] }) },
+    { label: 'Buscar actualización', click: () => buscaVersion(true) },
     { type: 'separator' },
     { label: 'Salir', click: () => app.quit() },
   ]));
+}
+
+/* ---------- actualizaciones: se miran en las Releases de GitHub ---------- */
+const REPO = 'CarouDCG/Control-Gastos';
+const PORTABLE = !!process.env.PORTABLE_EXECUTABLE_FILE;
+let updater = null, aMano = false, avisada = '';
+const pregunta = (o) => dialog.showMessageBox({ type: 'info', title: 'Control Gastos', noLink: true, ...o }).then((r) => r.response).catch(() => 1);
+const mayor = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+
+async function buscaVersion(manual) {
+  aMano = !!manual;
+  try {
+    if (!app.isPackaged || PORTABLE) {
+      // La portable no se puede cambiar sola: avisa y abre la descarga.
+      const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const v = String((await r.json()).tag_name || '').replace(/^v/, '');
+      if (!mayor(v, app.getVersion())) { if (manual) pregunta({ message: `Tienes la última versión (${app.getVersion()}).`, buttons: ['Vale'] }); return; }
+      if (!manual && avisada === v) return;
+      avisada = v;
+      if (await pregunta({ message: `Hay una versión nueva: ${v}`, detail: 'Descárgala y cambia tu archivo por el nuevo. Tus datos no se tocan.', buttons: ['Descargar', 'Ahora no'], cancelId: 1 }) === 0) shell.openExternal(`https://github.com/${REPO}/releases/latest`);
+      return;
+    }
+    if (!updater) {
+      updater = require('electron-updater').autoUpdater;
+      updater.autoDownload = true;
+      updater.autoInstallOnAppQuit = true;   // si no reinicias ahora, se instala al cerrar
+      updater.on('update-not-available', () => { if (aMano) pregunta({ message: `Tienes la última versión (${app.getVersion()}).`, buttons: ['Vale'] }); aMano = false; });
+      updater.on('update-available', (i) => { if (aMano) pregunta({ message: `Bajando la versión ${i.version}…`, detail: 'Te aviso cuando esté lista.', buttons: ['Vale'] }); aMano = false; });
+      updater.on('error', () => { if (aMano) pregunta({ type: 'warning', message: 'No se pudo buscar la actualización', detail: 'Mira si tienes internet y prueba más tarde.', buttons: ['Vale'] }); aMano = false; });
+      updater.on('update-downloaded', async (i) => {
+        if (avisada === i.version) return;
+        avisada = i.version;
+        if (await pregunta({ message: `La versión ${i.version} está lista`, detail: 'Se instala en unos segundos y tus datos no se tocan.', buttons: ['Actualizar ahora', 'Al cerrar la app'], cancelId: 1 }) === 0) updater.quitAndInstall(true, true);
+      });
+    }
+    await updater.checkForUpdates();
+  } catch (e) {
+    if (aMano && !updater) pregunta({ type: 'warning', message: 'No se pudo buscar la actualización', detail: 'Mira si tienes internet y prueba más tarde.', buttons: ['Vale'] });
+  }
 }
 
 app.on('second-instance', () => verApp());
@@ -137,6 +179,7 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   if (cfg.mini) ponMini(true);
   if (!cfg.mini || !process.argv.includes('--widget')) verApp();
+  if (app.isPackaged) { setTimeout(() => buscaVersion(false), 15000); setInterval(() => buscaVersion(false), 6 * 3600 * 1000); }
 });
 // Con el widget puesto, cerrar la ventana de la app no lo quita.
 app.on('window-all-closed', () => app.quit());
