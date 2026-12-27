@@ -40,7 +40,7 @@ Abre `http://IP-DE-TU-SERVIDOR:8095`. Si ese puerto ya lo usas, define la variab
 
 1. La primera vez la app te pide **crear el usuario administrador**. Es un usuario normal con sus propias finanzas que, además, puede gestionar cuentas.
 2. Entra y sigue el asistente: tus cuentas y su saldo de hoy, tus categorías (quita las que no uses o añade otras), si cobras extras de trabajo en la nómina y, si quieres, límites de gasto. Todo se puede cambiar después en **Ajustes**.
-3. Para el resto de la familia: **Ajustes → Administrar usuarios → Crear usuario**. La app propone una contraseña temporal; pásasela y al entrar por primera vez tendrá que poner la suya.
+3. Para el resto de la familia: **Ajustes → Usuario y contraseña → Administrar usuarios → Crear usuario**. La app propone una contraseña temporal; pásasela y al entrar por primera vez tendrá que poner la suya.
 
 ### Si alguien olvida la contraseña
 
@@ -57,7 +57,7 @@ Ten en cuenta una cosa: quien tenga acceso al disco del servidor (por ejemplo, p
 ## Datos y copias de seguridad
 
 - Todo se guarda en el volumen `cg-datos` (`/data` dentro del contenedor). Las contraseñas se guardan cifradas con scrypt y las sesiones como hash, nunca en claro.
-- Cada persona puede **descargar una copia** de sus datos en **Ajustes → Copia de seguridad**, y **cargarla** en otro momento o en otro servidor.
+- Cada persona puede **descargar una copia** de sus datos en **Ajustes → Copia y datos**, y **cargarla** en otro momento o en otro servidor.
 - **Cargar copia o datos…** también acepta un archivo de datos de partida (`{"tipo":"base","base":{…}}`) para traer el historial de movimientos. Lo que ya hayas apuntado en la app se mantiene, y los movimientos de banco que ya vengan en el archivo no se duplican.
 - Copia de todo el servidor:
 
@@ -114,7 +114,7 @@ Para quien no quiera montar un servidor, la misma app viene empaquetada:
 - **Android:** un `.apk` que se instala directamente (sin Play Store).
 - **Windows:** un instalador (`Setup`) o una versión `portable` que se abre sin instalar.
 
-Se descargan desde **Releases** en GitHub. En estas versiones **los datos se guardan solo en ese aparato**, así que conviene descargar una copia de vez en cuando (Ajustes → Copia de seguridad) y guardarla en otro sitio. Con esa copia puedes pasar tus datos de un aparato a otro o al servidor.
+Se descargan desde **Releases** en GitHub. En estas versiones **los datos se guardan solo en ese aparato**, así que conviene descargar una copia de vez en cuando (Ajustes → Copia y datos) y guardarla en otro sitio. Con esa copia puedes pasar tus datos de un aparato a otro o al servidor.
 
 ### Widgets
 
