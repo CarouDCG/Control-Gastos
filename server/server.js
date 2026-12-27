@@ -7,6 +7,7 @@
  *  DATA_DIR/sessions.json         sesiones (solo el hash del token)
  *  DATA_DIR/u/<id>/base.json      datos de partida de cada usuario
  *  DATA_DIR/u/<id>/kv.json        lo que apunta en la app (movimientos, ajustes…)
+ *  DATA_DIR/u/<id>/fotos/*.jpg    fotos de sus tickets
  *
  * El panel de administración solo maneja cuentas: crear, poner contraseña temporal,
  * dar o quitar permisos y borrar. Ninguna ruta de administración lee los datos de otro usuario.
@@ -25,6 +26,8 @@ const TRUST_PROXY = process.env.TRUST_PROXY === '1';
 const COOKIE_SECURE = process.env.COOKIE_SECURE; // '1' fuerza Secure, '0' lo quita, vacío = automático
 const SESSION_DAYS = +process.env.SESSION_DAYS || 60;
 const MAX_BODY = 40 * 1024 * 1024;
+const MAX_FOTO = 6 * 1024 * 1024;   // por foto; la app las manda ya reducidas
+const MAX_FOTOS = 3000;             // por usuario
 const COOKIE = 'cg_sid';
 
 try { fs.mkdirSync(path.join(DATA_DIR, 'u'), { recursive: true }); fs.accessSync(DATA_DIR, fs.constants.W_OK); }
@@ -303,6 +306,28 @@ async function handle(req, res) {
   if (m === 'GET' && p === '/api/widget') {
     const w = readJSON(path.join(userDir(me.id), 'widget.json'), null);
     return w ? json(res, 200, w) : json(res, 404, { error: 'Aún no hay datos: abre la app una vez' });
+  }
+  /* fotos de los tickets: cada usuario solo llega a su propia carpeta */
+  const fo = p.match(/^\/api\/foto\/(f[0-9a-f]{24})$/);
+  if (fo) {
+    const dir = path.join(userDir(me.id), 'fotos'), f = path.join(dir, fo[1] + '.jpg');
+    if (m === 'GET') {
+      let buf; try { buf = await fs.promises.readFile(f); } catch (e) { return json(res, 404, { error: 'No encontrada' }); }
+      return send(res, 200, buf, 'image/jpeg', { 'Cache-Control': 'private, max-age=31536000, immutable' });
+    }
+    if (m === 'PUT') {
+      const b = await readBody(req); const x = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(typeof b.data === 'string' ? b.data : '');
+      const buf = x && Buffer.from(x[1], 'base64');
+      if (!buf || buf.length < 100 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return json(res, 400, { error: 'No es una foto válida' });
+      if (buf.length > MAX_FOTO) return json(res, 413, { error: 'La foto pesa demasiado' });
+      fs.mkdirSync(dir, { recursive: true });
+      if (fs.existsSync(f)) return json(res, 409, { error: 'Esa foto ya existe' });
+      if (fs.readdirSync(dir).length >= MAX_FOTOS) return json(res, 409, { error: 'Has llegado al máximo de fotos' });
+      const tmp = f + '.' + crypto.randomBytes(4).toString('hex') + '.tmp';
+      fs.writeFileSync(tmp, buf); fs.renameSync(tmp, f);
+      return json(res, 200, { ok: true });
+    }
+    if (m === 'DELETE') { fs.rmSync(f, { force: true }); return json(res, 200, { ok: true }); }
   }
   if (m === 'GET' && p === '/api/backup') {
     const kv = loadKv(me.id);

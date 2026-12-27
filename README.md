@@ -9,12 +9,13 @@ App de gastos y ahorro para instalar en tu propio servidor. Un solo servidor sir
 - **Pagos fijos** (recibos, suscripciones, préstamo) con su estado del mes, y lo que sale el mes que viene.
 - **Hucha de gastos anuales:** seguros, ITV o impuestos repartidos en doce meses.
 - **Devoluciones:** lo que te devuelven resta del gasto original.
-- **Te deben:** apuntas quién y cuánto, y se queda ahí hasta que lo cobres, entero o en parte. Lo que te pagan cada mes o cada año (una suscripción a medias) se renueva solo.
+- **Te deben:** apuntas quién y cuánto, y se queda ahí hasta que lo cobres, entero o en parte. Lo que te pagan cada mes o cada año (una suscripción a medias) se renueva solo. Si son de un pago fijo, no cuentan ni como gasto ni como ingreso: solo cuenta tu parte.
 - **Gastos compartidos:** "lo pagué por más gente" y una lista de lo que te deben.
 - **Límites** por categoría, opcionales. La app los propone a partir de tu media y cada mes te hace un repaso sin paños calientes (se puede quitar en Ajustes).
 - **Resumen** por mes, trimestre, 6 meses o año: cuánto ahorras, en qué se va y cómo cuadra tu dinero.
 - **Mi plan:** los límites juntos en Inicio, con lo que te queda y en qué te estás pasando.
 - **Tarjeta de crédito:** cada cargo cuenta solo las compras hasta el día de cierre. La app lo deduce de los cargos anteriores y se puede cambiar en Ajustes.
+- **Tickets y garantías:** una foto del ticket con la fecha y la garantía. Con servidor se guardan en el volumen de datos; sin él, en el aparato. No van en la copia normal: se descargan aparte.
 - **Taller** (opcional): pedidos de lo que haces para vender (impresión 3D, manualidades…), con coste, precio recomendado y beneficio.
 - **Trabajo** (opcional): extras de la nómina (km, dietas, peajes…) que restan del gasto correspondiente, y compras pagadas con dietas.
 - **Instalable en el móvil** como app (PWA).

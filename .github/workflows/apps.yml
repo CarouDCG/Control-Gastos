@@ -53,6 +53,8 @@ jobs:
           if 'GastosWidget' not in s: s=s.replace('</application>',r+'\n    </application>',1)
           # Para instalar las versiones nuevas que baja la propia app
           if 'REQUEST_INSTALL_PACKAGES' not in s: s=s.replace('</manifest>','    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>',1)
+          # Para poder abrir la cámara al guardar un ticket
+          if 'IMAGE_CAPTURE' not in s: s=s.replace('</manifest>','    <queries><intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent></queries>\n</manifest>',1)
           assert '.fileprovider' in s and 'cache-path' in open('android/app/src/main/res/xml/file_paths.xml').read()
           open(p,'w').write(s)
           PY
@@ -67,6 +69,8 @@ jobs:
           VER="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == tag ]] || VER="${INPUT_VER:-0.0.${GITHUB_RUN_NUMBER}}"
           sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]*\"/versionName \"${VER}\"/" build.gradle
           echo "VER=${VER}" >> "$GITHUB_ENV"
+          # La página tiene que decir la misma versión que se publica
+          grep -q "APPV='${VER}'" ../../../app/index.template.html || { echo "::error::La versión de app/index.template.html no es ${VER}"; exit 1; }
           # La app sabe qué versión es
           sed -i "s#ControlGastosApp/android\"#ControlGastosApp/android/${VER}\"#" src/main/assets/capacitor.config.json
           grep -c "android/${VER}" src/main/assets/capacitor.config.json
